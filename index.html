@@ -1,0 +1,996 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8faf7">
+  <title>LUCCA Lab</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, -apple-system, sans-serif;
+      color: #183932;
+      background: #f8faf7;
+      --ink: #183932;
+      --muted: #4a655d;
+      --line: #d8e3db;
+      --green: #205d4c;
+      --white: #fff;
+      --mint: #e2f0e7;
+      --ash: #f2f6f1;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; }
+    h1, h2, h3, p { margin: 0; }
+    button, select { font: inherit; }
+    button, a, select { touch-action: manipulation; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid #286758; outline-offset: 4px; }
+    h1:focus { outline: none; }
+
+    .shell { width: min(100% - 40px, 1060px); margin-inline: auto; }
+    .top { background: #fdfefb; border-bottom: 1px solid var(--line); }
+    .top-inner {
+      min-height: 75px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 5px 14px;
+      padding-block: 9px;
+    }
+
+    .brand, .button, .back {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      min-height: 44px;
+      font-weight: 700;
+      text-decoration: none;
+      line-height: 1.3;
+    }
+    .brand { color: var(--ink); border: 0; background: transparent; padding: 0; font-size: 1.12rem; }
+    .brand-icon {
+      display: grid;
+      place-items: center;
+      width: 35px;
+      height: 35px;
+      border-radius: 11px;
+      background: var(--green);
+      color: #fff;
+      font-size: 1.35rem;
+    }
+    .button {
+      background: var(--white);
+      color: var(--ink);
+      border: 1px solid #a7bdb2;
+      border-radius: 12px;
+      padding: 10px 17px;
+      text-align: center;
+    }
+    .button.primary { background: var(--green); color: var(--white); border-color: var(--green); }
+    .button.small { padding-inline: 12px; font-size: .9rem; }
+    .top-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .sound-button[aria-pressed="true"] { background: var(--ash); }
+    .back { border: 0; padding: 0 5px; background: transparent; color: var(--green); }
+    @media (hover: hover) {
+      .button:hover { background: var(--ash); }
+      .button.primary:hover { background: #164c3e; }
+      .back:hover { text-decoration: underline; }
+    }
+
+    main { padding-block: clamp(20px, 4.5vw, 43px) 45px; }
+    #storage-note {
+      padding: 11px 14px;
+      margin-bottom: 16px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--white);
+      color: var(--muted);
+      font-size: .93rem;
+    }
+
+    .hero {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(210px, 40%);
+      align-items: center;
+      gap: 20px;
+      min-height: 310px;
+      overflow: hidden;
+      padding: clamp(25px, 5vw, 57px);
+      border: 1px solid #c8dbcb;
+      border-radius: 28px;
+      background: #e3efe3;
+    }
+    .hero h1 {
+      font-family: ui-rounded, "Avenir Next", system-ui, sans-serif;
+      font-size: clamp(2.65rem, 7.3vw, 5.5rem);
+      letter-spacing: -.055em;
+      line-height: 1.03;
+      font-weight: 800;
+    }
+    .hero p { margin-top: 12px; font-size: clamp(1.07rem, 2.4vw, 1.48rem); font-weight: 650; }
+    .hero-art { position: relative; width: min(100%, 310px); height: 215px; justify-self: center; }
+    .hero-art::before {
+      content: "";
+      position: absolute;
+      inset: 0 7% 0 2%;
+      border: 1px dashed #849f8e;
+      border-radius: 50%;
+      transform: rotate(-16deg);
+    }
+    .art-piece {
+      position: absolute;
+      display: grid;
+      place-items: center;
+      height: 96px;
+      width: 96px;
+      border: 1px solid #647e70;
+      border-radius: 24px;
+      box-shadow: 0 6px #bacfbd;
+      color: var(--ink);
+      font: 800 3.55rem/1 ui-rounded, "Avenir Next", system-ui, sans-serif;
+    }
+    .art-number { top: 17px; left: 16%; background: #f7deba; transform: rotate(-13deg); }
+    .art-letter { top: 61px; right: 12%; background: #e6dff2; transform: rotate(12deg); }
+    .art-shape { bottom: 4px; left: 39%; background: #fdfef9; transform: rotate(-7deg); }
+    .triangle { display: block; width: 56%; aspect-ratio: 1; background: #3a7c64; clip-path: polygon(50% 0, 100% 94%, 0 94%); }
+
+    .section-title { margin: 29px 0 13px; font-size: clamp(1.25rem, 3.6vw, 1.72rem); letter-spacing: -.025em; }
+    .areas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .area-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 14px;
+      align-content: start;
+      text-align: left;
+      min-height: 155px;
+      width: 100%;
+      padding: 19px;
+      color: var(--ink);
+      border: 1px solid var(--area-line);
+      background: var(--area-bg);
+      border-radius: 20px;
+    }
+    .area-card:hover { border-color: var(--green); }
+    .math { --area-bg: #faf0dc; --area-line: #e6d5b0; --icon-bg: #f5deb0; --icon-ink: #694919; }
+    .letters { --area-bg: #f1ebf7; --area-line: #e0d2ed; --icon-bg: #e7d9f1; --icon-ink: #513d6d; }
+    .shapes { --area-bg: #e9f3ec; --area-line: #cce0d1; --icon-bg: #d3e9d9; --icon-ink: #285d49; }
+    .area-icon {
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--icon-bg);
+      color: var(--icon-ink);
+      font-size: 1.23rem;
+      font-weight: 800;
+    }
+    .area-card strong { display: block; font-size: 1.08rem; }
+    .area-card small { display: block; margin-top: 4px; color: var(--muted); font-size: .88rem; }
+    .card-arrow { align-self: end; font-size: 1.35rem; }
+    .area-copy { grid-column: 1; }
+
+    .narrow { width: min(100%, 720px); margin-inline: auto; }
+    .page-heading { display: flex; align-items: center; gap: 13px; margin: 13px 0 15px; }
+    .page-title { font-size: clamp(1.75rem, 5.5vw, 2.7rem); letter-spacing: -.045em; line-height: 1.14; }
+    .page-subtitle { margin-top: 7px; color: var(--muted); }
+    .theme-picker {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 12px;
+      margin: 20px 0 21px;
+    }
+    .theme-picker label { font-weight: 650; }
+    .theme-picker select {
+      min-height: 44px;
+      max-width: 100%;
+      border: 1px solid #a7bdb2;
+      border-radius: 10px;
+      padding: 6px 12px;
+      background: var(--white);
+      color: var(--ink);
+    }
+
+    .activity-list, .report { display: grid; gap: 11px; }
+    .activity-card, .report-card, .game, .rest-card {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: clamp(15px, 4vw, 25px);
+    }
+    .activity-card { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 18px; align-items: center; }
+    .activity-card.suggested { border-color: #87ab94; }
+    .activity-card h2, .report-card h2 { font-size: 1.12rem; }
+    .activity-card p { margin-top: 4px; color: var(--muted); font-size: .93rem; }
+    .activity-card .suggestion { color: var(--green); font-weight: 700; }
+    .activity-card .button { min-width: 120px; }
+    .report-card header { display: flex; align-items: center; gap: 10px; }
+    .report-card header > * { flex-shrink: 0; }
+    .report-card header h2 { flex-shrink: 1; }
+    .report-card ul { margin: 13px 0 0; padding: 0; list-style: none; }
+    .report-card li { padding: 10px 0; border-top: 1px solid var(--line); }
+    .report-card li:last-child { padding-bottom: 0; }
+    .report-card li span { display: block; margin-top: 3px; color: var(--muted); font-size: .93rem; }
+
+    .game-heading {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 9px 14px;
+      flex-wrap: wrap;
+      margin: 10px 0 15px;
+    }
+    .prompt { font-size: clamp(1.14rem, 4vw, 1.43rem); margin: 0 0 13px; text-align: center; }
+    .round-progress {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 5px 15px;
+      margin-bottom: 16px;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: .94rem;
+    }
+    progress { width: min(100%, 120px); height: 9px; accent-color: var(--green); }
+    .visual {
+      min-height: clamp(104px, 22vw, 151px);
+      margin-bottom: 17px;
+      padding: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-radius: 13px;
+      background: var(--area-bg);
+      color: var(--icon-ink);
+    }
+    .glyph { font: 800 clamp(2.55rem, 11vw, 4.25rem)/1 ui-rounded, "Avenir Next", system-ui, sans-serif; }
+    .letter-word { font-size: clamp(1.9rem, 8vw, 3.2rem); }
+    .count-group { display: inline-flex; justify-content: center; flex-wrap: wrap; gap: clamp(3px, 1.4vw, 9px); }
+    .count-visual { display: flex; align-items: center; }
+    .count-item {
+      display: grid;
+      place-items: center;
+      min-width: 1.05em;
+      font-size: clamp(1.4rem, 6.2vw, 2.45rem);
+      line-height: 1.1;
+    }
+    .count-item[data-figure="triangle"]::before,
+    .count-item[data-figure="square"]::before {
+      content: "";
+      width: .8em;
+      aspect-ratio: 1;
+    }
+    .count-item[data-figure="triangle"]::before {
+      background: #3a7c64;
+      clip-path: polygon(50% 0, 100% 94%, 0 94%);
+    }
+    .count-item[data-figure="square"]::before { background: #775399; border-radius: .06em; }
+    .group-plus { margin-inline: clamp(5px, 2.5vw, 17px); font-size: 1.85rem; font-weight: 750; }
+    .figure { display: grid; place-items: center; position: relative; width: 78px; aspect-ratio: 1; }
+    .figure.circle { border-radius: 50%; background: #34755e; }
+    .figure.square { background: #34755e; }
+    .figure.triangle { background: #34755e; }
+    .figure.clock { border: 6px solid #3c6d59; border-radius: 50%; background: #fff; }
+    .figure.clock::before { content: ""; width: 25%; height: 28%; border-left: 3px solid #3c6d59; border-bottom: 3px solid #3c6d59; transform: translate(43%, -43%); }
+    .figure.window { border: 5px solid #3c6d59; background: #e1edf4; }
+    .figure.window::before, .figure.window::after { content: ""; position: absolute; background: #3c6d59; }
+    .figure.window::before { width: 4px; height: 100%; }
+    .figure.window::after { width: 100%; height: 4px; }
+    .figure.sign { background: #8e532a; clip-path: polygon(50% 0, 100% 94%, 0 94%); color: #fff; font-weight: 800; font-size: 1.45rem; padding-top: 14px; }
+
+    .options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .answer {
+      min-height: 54px;
+      padding: 8px 4px;
+      border: 1px solid #a7bdb2;
+      border-radius: 11px;
+      background: #fafcf9;
+      color: var(--ink);
+      overflow-wrap: anywhere;
+      font-weight: 700;
+      font-size: clamp(.89rem, 3.4vw, 1.12rem);
+    }
+    @media (hover: hover) { .answer:not([aria-disabled="true"]):hover { background: var(--mint); } }
+    .answer.correct { border: 2px solid #28674f; background: #e2f2e9; }
+    .answer.wrong { border: 2px solid #9a4e37; background: #fbf1ee; }
+    .answer[aria-disabled="true"] { cursor: default; }
+    .game-feedback { min-height: 1.55em; margin-top: 13px; text-align: center; color: #245944; font-weight: 750; }
+    .game-feedback[data-kind="error"] { color: #8f402c; }
+    .game-footer { display: flex; justify-content: center; margin-top: 10px; }
+    .game-footer .button { width: min(100%, 215px); }
+    .rest-card { margin-top: 19px; padding-block: clamp(23px, 6vw, 43px); text-align: center; }
+    .rest-card .badge {
+      display: grid;
+      place-items: center;
+      margin: 0 auto 15px;
+      width: 57px;
+      height: 57px;
+      border-radius: 17px;
+      background: var(--mint);
+      color: var(--green);
+      font-size: 1.55rem;
+      font-weight: 800;
+    }
+    .actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+    @media (max-width: 700px) {
+      .hero { min-height: 240px; grid-template-columns: minmax(0, 1fr) minmax(130px, 33%); gap: 9px; }
+      .hero-art { height: 145px; }
+      .art-piece { width: 61px; height: 61px; font-size: 2.2rem; border-radius: 15px; box-shadow: 0 4px #bacfbd; }
+      .art-number { top: 10px; left: 10%; }
+      .art-letter { top: 38px; right: 7%; }
+      .areas { gap: 9px; }
+      .area-card { padding: 14px; }
+    }
+    @media (max-width: 540px) {
+      .shell { width: calc(100% - 30px); }
+      .top-inner { min-height: 64px; }
+      .hero { min-height: 188px; padding: 19px; grid-template-columns: minmax(0, 1fr) minmax(80px, 30%); }
+      .hero h1 { font-size: clamp(2.15rem, 9.7vw, 3.25rem); }
+      .hero p { margin-top: 8px; }
+      .hero-art { height: 104px; }
+      .art-piece { width: 42px; height: 42px; font-size: 1.5rem; border-radius: 11px; }
+      .art-number { top: 8px; left: 3%; }
+      .art-letter { top: 28px; right: 2%; }
+      .art-shape { left: 26%; }
+      .areas { grid-template-columns: 1fr; }
+      .area-card { min-height: 77px; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; align-content: center; }
+      .area-copy { grid-column: auto; }
+      .card-arrow { align-self: center; }
+      .area-icon { width: 44px; height: 44px; }
+    }
+    @media (max-width: 300px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero-art { display: none; }
+      .options { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 365px) {
+      .top-inner { column-gap: 8px; }
+      .brand { gap: 6px; }
+      .brand-icon { width: 30px; height: 30px; }
+      .top .button { padding-inline: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <nav class="shell top-inner" aria-label="Navegação principal">
+      <button class="brand" type="button" data-action="home" aria-label="LUCCA Lab, início">
+        <span class="brand-icon" aria-hidden="true">L</span> LUCCA Lab
+      </button>
+      <div class="top-actions">
+        <button class="button small sound-button" type="button" data-action="sound" aria-pressed="true">
+          <span id="sound-icon" aria-hidden="true">🔊</span> Som
+        </button>
+        <button class="button small" type="button" data-action="report">Para responsáveis</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="shell">
+    <p id="storage-note" role="status" hidden>O progresso fica disponível enquanto esta página estiver aberta. O navegador pode não salvá-lo ao fechar.</p>
+    <div id="screen"></div>
+  </main>
+
+  <script>
+    'use strict';
+
+    // Catálogo. Os temas mantêm as mesmas habilidades e o mesmo número de rodadas.
+    const themes = { default: 'Sem tema', animals: 'Animais', nature: 'Natureza' };
+    const countingItems = [
+      { label: 'coelho', symbol: '🐰' },
+      { label: 'triângulo', figure: 'triangle' },
+      { label: 'tambor', symbol: '🥁' },
+      { label: 'raposa', symbol: '🦊' },
+      { label: 'quadrado', figure: 'square' },
+      { label: 'violão', symbol: '🎸' }
+    ];
+    const themedCountingItems = {
+      animals: [{ label: 'gato', symbol: '🐱' }, { label: 'pato', symbol: '🦆' }, { label: 'sapo', symbol: '🐸' }],
+      nature: [{ label: 'folha', symbol: '🍃' }]
+    };
+
+    function question(prompt, answer, alternatives, visual) {
+      return { prompt, answer: String(answer), choices: [answer, ...alternatives].map(String), visual };
+    }
+
+    function countQuestion(value, alternatives) {
+      return question('Quantos itens você vê?', value, alternatives, { groups: [value] });
+    }
+
+    function addition(left, right, alternatives) {
+      return question('Quantos itens há ao todo?', left + right, alternatives, { groups: [left, right] });
+    }
+
+    function initialLetter(word, alternatives) {
+      return question('Com qual letra a palavra começa?', word[0], alternatives, { word });
+    }
+
+    function pictureWord(symbol, description, answer, alternatives) {
+      return question('Qual palavra combina com a figura?', answer, alternatives, { symbol, description });
+    }
+
+    function shape(figure, description, answer, alternatives) {
+      return question('Qual é a forma da figura?', answer, alternatives, { figure, description });
+    }
+
+    const areas = [
+      {
+        id: 'math', title: 'Números e matemática', icon: '123', subtitle: 'Contar e somar',
+        activities: [
+          {
+            id: 'count', title: 'Conte os itens', description: 'Descubra quantos itens aparecem.',
+            themed: true,
+            questions: [
+              countQuestion(1, [2, 3]), countQuestion(2, [1, 4]), countQuestion(3, [2, 5]),
+              countQuestion(4, [3, 5]), countQuestion(5, [3, 4])
+            ]
+          },
+          {
+            id: 'add', title: 'Vamos somar', description: 'Junte dois grupos e conte o total.',
+            themed: true,
+            questions: [addition(1, 1, [1, 3]), addition(1, 2, [2, 4]), addition(2, 2, [3, 5]), addition(2, 3, [3, 4])]
+          },
+          {
+            id: 'english', title: 'Números em inglês', description: 'Escolha a palavra em inglês para 1, 2 e 3.',
+            language: 'en',
+            questions: [
+              question('Qual é a palavra em inglês?', 'One', ['Two', 'Three'], { number: 1 }),
+              question('Qual é a palavra em inglês?', 'Two', ['One', 'Three'], { number: 2 }),
+              question('Qual é a palavra em inglês?', 'Three', ['One', 'Two'], { number: 3 })
+            ]
+          }
+        ]
+      },
+      {
+        id: 'letters', title: 'Letras e palavras', icon: 'Aa', subtitle: 'Descobrir letras e palavras',
+        activities: [
+          {
+            id: 'initial', title: 'Primeira letra', description: 'Descubra qual letra começa cada palavra.',
+            themed: true,
+            questions: [
+              initialLetter('BOLA', ['D', 'P']), initialLetter('CASA', ['F', 'G']), initialLetter('PIPA', ['B', 'T'])
+            ],
+            variants: {
+              animals: [initialLetter('GATO', ['C', 'F']), initialLetter('PATO', ['B', 'T']), initialLetter('SAPO', ['C', 'Z'])],
+              nature: [initialLetter('FLOR', ['V', 'P']), initialLetter('SOL', ['Z', 'C']), initialLetter('LUA', ['R', 'M'])]
+            }
+          },
+          {
+            id: 'words', title: 'Palavra e figura', description: 'Combine uma palavra curta com a figura.',
+            themed: true,
+            questions: [
+              pictureWord('🪁', 'Brinquedo de papel que voa preso por uma linha.', 'Pipa', ['Bola', 'Cubo']),
+              pictureWord('🏠', 'Lugar onde uma família pode morar.', 'Casa', ['Mesa', 'Porta']),
+              pictureWord('🎲', 'Pequeno cubo com pontos, usado em jogos.', 'Dado', ['Vela', 'Bola'])
+            ],
+            variants: {
+              animals: [
+                pictureWord('🐱', 'Animal de estimação que mia.', 'Gato', ['Pato', 'Sapo']),
+                pictureWord('🦆', 'Ave com bico achatado que nada na água.', 'Pato', ['Gato', 'Sapo']),
+                pictureWord('🐸', 'Animal que pula, coaxa e costuma viver perto da água.', 'Sapo', ['Pato', 'Gato'])
+              ],
+              nature: [
+                pictureWord('☀️', 'Estrela que ilumina a Terra durante o dia.', 'Sol', ['Lua', 'Flor']),
+                pictureWord('🌙', 'Astro que costuma iluminar o céu à noite.', 'Lua', ['Flor', 'Sol']),
+                pictureWord('🌼', 'Parte colorida de uma planta que tem pétalas.', 'Flor', ['Lua', 'Sol'])
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'shapes', title: 'Formas geométricas', icon: '◯', subtitle: 'Encontrar e comparar formas',
+        activities: [
+          {
+            id: 'identify', title: 'Que forma é essa?', description: 'Identifique círculo, quadrado e triângulo.',
+            questions: [
+              shape('circle', 'Forma redonda, sem lados retos e sem pontas.', 'Círculo', ['Quadrado', 'Triângulo']),
+              shape('square', 'Forma com quatro lados iguais e quatro ângulos retos.', 'Quadrado', ['Círculo', 'Triângulo']),
+              shape('triangle', 'Forma fechada com três lados retos.', 'Triângulo', ['Círculo', 'Quadrado'])
+            ]
+          },
+          {
+            id: 'objects', title: 'Formas no dia a dia', description: 'Observe o contorno dos objetos.',
+            questions: [
+              shape('clock', 'Relógio de parede com contorno redondo e sem pontas.', 'Círculo', ['Quadrado', 'Triângulo']),
+              shape('window', 'Janela com quatro lados do mesmo tamanho e quatro ângulos retos.', 'Quadrado', ['Círculo', 'Triângulo']),
+              shape('sign', 'Placa de alerta com contorno de três lados retos.', 'Triângulo', ['Círculo', 'Quadrado'])
+            ]
+          }
+        ]
+      }
+    ];
+
+    const activities = new Map();
+    for (const area of areas) {
+      for (const activity of area.activities) {
+        activities.set(activity.id, { ...activity, area });
+      }
+    }
+
+    function questionSet(activity, theme) {
+      return activity.variants?.[theme] ?? activity.questions;
+    }
+
+    // Persistência. Somente valores do catálogo e rodadas válidas chegam à interface.
+    const storageKey = 'lucca-lab.progress';
+    const storageNote = document.querySelector('#storage-note');
+    let storage;
+    let storageWarning = '';
+
+    function emptyProgress() {
+      return { version: 1, theme: 'default', soundEnabled: true, records: {} };
+    }
+
+    function validTheme(theme) {
+      return typeof theme === 'string' && Object.hasOwn(themes, theme);
+    }
+
+    function restoreProgress(raw) {
+      const progress = emptyProgress();
+      if (raw === null) return progress;
+      const saved = JSON.parse(raw);
+      if (saved?.version !== progress.version) throw new Error('Versão de progresso não reconhecida');
+
+      if (validTheme(saved.theme)) progress.theme = saved.theme;
+      progress.soundEnabled = saved.soundEnabled !== false;
+      for (const [id, activity] of activities) {
+        const savedRecord = saved.records?.[id];
+        if (!savedRecord) continue;
+        const record = { completed: savedRecord.completed === true };
+        const attempt = savedRecord.attempt;
+        if (attempt && validTheme(attempt.theme) && Number.isInteger(attempt.round)) {
+          const item = questionSet(activity, attempt.theme)[attempt.round];
+          const order = attempt.order;
+          if (item && Array.isArray(order) && order.length === item.choices.length
+            && new Set(order).size === order.length && order.every(choice => item.choices.includes(choice))) {
+            record.attempt = { theme: attempt.theme, round: attempt.round, order, answered: attempt.answered === true };
+          }
+        }
+        if (record.completed || record.attempt) progress.records[id] = record;
+      }
+      return progress;
+    }
+
+    function warnStorage(message) {
+      storageNote.hidden = false;
+      if (storageWarning !== message) {
+        storageWarning = message;
+        storageNote.textContent = message;
+      }
+    }
+
+    function loadProgress() {
+      let raw;
+      try {
+        storage = window.localStorage;
+        raw = storage.getItem(storageKey);
+        // Alguns navegadores permitem ler, mas bloqueiam a gravação.
+        const checkKey = storageKey + '.check';
+        storage.setItem(checkKey, '1');
+        storage.removeItem(checkKey);
+      } catch {
+        storage = undefined;
+        warnStorage('O navegador não consegue salvar o progresso. Você pode brincar, mas o progresso pode se perder ao fechar.');
+      }
+      try {
+        return restoreProgress(raw ?? null);
+      } catch {
+        warnStorage(storage
+          ? 'O progresso anterior não pôde ser lido. Você pode começar uma nova atividade.'
+          : 'O progresso anterior não pôde ser lido e o navegador não consegue salvar. Você pode brincar enquanto a página estiver aberta.');
+        return emptyProgress();
+      }
+    }
+
+    const progress = loadProgress();
+
+    function saveProgress() {
+      if (!storage) return;
+      try {
+        storage.setItem(storageKey, JSON.stringify(progress));
+      } catch {
+        warnStorage('O navegador não conseguiu salvar esta mudança. O progresso pode se perder ao fechar.');
+      }
+    }
+
+    // Notas sintetizadas no navegador a partir de uma ação da pessoa.
+    const SoundContext = window.AudioContext || window.webkitAudioContext;
+    const sounds = {
+      tap: [[660, 0, 0.08]],
+      correct: [[523.25, 0, 0.10], [659.25, 0.075, 0.11], [783.99, 0.15, 0.14]],
+      retry: [[440, 0, 0.10], [392, 0.09, 0.13]]
+    };
+    const soundButton = document.querySelector('.sound-button');
+    let soundContext;
+    let soundOutput;
+    let soundRequest = 0;
+
+    function softenPreviousSound() {
+      if (soundOutput) soundOutput.gain.setTargetAtTime(0, soundContext.currentTime, 0.012);
+    }
+
+    async function playSound(name) {
+      if (!SoundContext || !progress.soundEnabled) return;
+      const request = ++soundRequest;
+      try {
+        soundContext ??= new SoundContext();
+        if (soundContext.state !== 'running') await soundContext.resume();
+        if (request !== soundRequest || !progress.soundEnabled) return;
+
+        softenPreviousSound();
+        const output = soundContext.createGain();
+        soundOutput = output;
+        output.connect(soundContext.destination);
+        const start = soundContext.currentTime + 0.012;
+        const notes = sounds[name];
+        for (const [index, [frequency, delay, duration]] of notes.entries()) {
+          const note = soundContext.createOscillator();
+          const volume = soundContext.createGain();
+          const time = start + delay;
+          note.type = 'sine';
+          note.frequency.value = frequency;
+          volume.gain.setValueAtTime(0, time);
+          volume.gain.linearRampToValueAtTime(0.11, time + 0.012);
+          volume.gain.exponentialRampToValueAtTime(0.001, time + duration);
+          note.connect(volume).connect(output);
+          if (index === notes.length - 1) {
+            note.addEventListener('ended', () => {
+              output.disconnect();
+              if (soundOutput === output) soundOutput = undefined;
+            }, { once: true });
+          }
+          note.start(time);
+          note.stop(time + duration);
+        }
+      } catch {
+        // O feedback visual mantém as atividades disponíveis quando o áudio falha.
+      }
+    }
+
+    function updateSoundButton() {
+      soundButton.hidden = !SoundContext;
+      soundButton.setAttribute('aria-pressed', String(progress.soundEnabled));
+      document.querySelector('#sound-icon').textContent = progress.soundEnabled ? '🔊' : '🔇';
+    }
+
+    function toggleSound() {
+      progress.soundEnabled = !progress.soundEnabled;
+      updateSoundButton();
+      saveProgress();
+      if (progress.soundEnabled) playSound('tap');
+      else {
+        soundRequest++;
+        softenPreviousSound();
+      }
+    }
+
+    // Regras de atividade e navegação.
+    let view = { name: 'home' };
+
+    function shuffled(choices) {
+      const order = [...choices];
+      for (let index = order.length - 1; index > 0; index--) {
+        const other = Math.floor(Math.random() * (index + 1));
+        [order[index], order[other]] = [order[other], order[index]];
+      }
+      return order;
+    }
+
+    function startActivity(id) {
+      const activity = activities.get(id);
+      const record = progress.records[id] ?? { completed: false };
+      if (!record.attempt) {
+        const theme = activity.themed ? progress.theme : 'default';
+        record.attempt = {
+          theme, round: 0, order: shuffled(questionSet(activity, theme)[0].choices), answered: false
+        };
+        progress.records[id] = record;
+        saveProgress();
+      }
+      navigate({ name: 'play', id });
+    }
+
+    function currentRound() {
+      const activity = activities.get(view.id);
+      const attempt = progress.records[view.id].attempt;
+      const questions = questionSet(activity, attempt.theme);
+      return { activity, attempt, questions, item: questions[attempt.round] };
+    }
+
+    function checkAnswer(button) {
+      if (view.name !== 'play') return;
+      const { item, attempt } = currentRound();
+      if (attempt.answered) return;
+      document.querySelector('.answer.wrong')?.classList.remove('wrong');
+      const correct = attempt.order[Number(button.dataset.choice)] === item.answer;
+      if (!correct) {
+        button.classList.add('wrong');
+        updateFeedback('Tente novamente!', 'error');
+        playSound('retry');
+        return;
+      }
+      attempt.answered = true;
+      saveProgress();
+      lockAnswers(attempt, item);
+      updateFeedback('Muito bem!', 'success');
+      playSound('correct');
+    }
+
+    function advance() {
+      if (view.name !== 'play') return;
+      const { activity, attempt, questions } = currentRound();
+      if (!attempt.answered) return;
+
+      if (attempt.round === questions.length - 1) {
+        const record = progress.records[activity.id];
+        record.completed = true;
+        delete record.attempt;
+        saveProgress();
+        navigate({ name: 'done', id: activity.id });
+        return;
+      }
+
+      attempt.round++;
+      attempt.order = shuffled(questions[attempt.round].choices);
+      attempt.answered = false;
+      saveProgress();
+      render();
+    }
+
+    function suggestionFor(area) {
+      const [intro, practice] = area.activities;
+      return progress.records[intro.id]?.completed ? practice.id : intro.id;
+    }
+
+    function navigate(next) {
+      view = next;
+      render();
+    }
+
+    // Interface. O feedback permanece na mesma região viva durante a rodada.
+    const screen = document.querySelector('#screen');
+    const icon = area => `<span class="area-icon" aria-hidden="true">${area.icon}</span>`;
+    const back = (action, label, id = '') =>
+      `<button type="button" class="back" data-action="${action}" data-id="${id}"><span aria-hidden="true">←</span>${label}</button>`;
+
+    function homePage() {
+      return `
+        <section class="hero" aria-labelledby="page-title">
+          <div>
+            <h1 id="page-title" tabindex="-1">LUCCA Lab</h1>
+            <p>Brincar, aprender e desenvolver</p>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <span class="art-piece art-number">3</span>
+            <span class="art-piece art-letter">A</span>
+            <span class="art-piece art-shape"><span class="triangle"></span></span>
+          </div>
+        </section>
+        <section aria-labelledby="areas-title">
+          <h2 class="section-title" id="areas-title">O que vamos aprender?</h2>
+          <div class="areas">
+            ${areas.map(area => `
+              <button type="button" class="area-card ${area.id}" data-action="area" data-id="${area.id}">
+                ${icon(area)}
+                <span class="area-copy"><strong>${area.title}</strong><small>${area.subtitle}</small></span>
+                <span class="card-arrow" aria-hidden="true">→</span>
+              </button>`).join('')}
+          </div>
+        </section>`;
+    }
+
+    function activityCard(activity, suggested) {
+      const record = progress.records[activity.id];
+      const label = record?.attempt ? 'Retomar' : record?.completed ? 'Repetir' : 'Começar';
+      return `
+        <article class="activity-card${suggested ? ' suggested' : ''}">
+          <div>
+            <h2>${activity.title}</h2>
+            <p>${activity.description}</p>
+            ${suggested ? '<p class="suggestion">Atividade sugerida</p>' : ''}
+          </div>
+          <button type="button" class="button${suggested ? ' primary' : ''}" data-action="start" data-id="${activity.id}" aria-label="${label} ${activity.title}">${label}</button>
+        </article>`;
+    }
+
+    function areaPage(area) {
+      const suggestedId = suggestionFor(area);
+      return `
+        <section class="narrow ${area.id}" aria-labelledby="page-title">
+          ${back('home', 'Início')}
+          <div class="page-heading">${icon(area)}<h1 class="page-title" id="page-title" tabindex="-1">${area.title}</h1></div>
+          ${area.activities.some(activity => activity.themed) ? `
+            <div class="theme-picker">
+              <label for="theme">Tema para novas tentativas</label>
+              <select id="theme">
+                ${Object.entries(themes).map(([id, label]) => `<option value="${id}"${progress.theme === id ? ' selected' : ''}>${label}</option>`).join('')}
+              </select>
+            </div>` : ''}
+          <div class="activity-list">
+            ${area.activities.map(activity => activityCard(activity, suggestedId === activity.id)).join('')}
+          </div>
+        </section>`;
+    }
+
+    function reportPage() {
+      return `
+        <section class="narrow" aria-labelledby="page-title">
+          ${back('home', 'Início')}
+          <div class="page-heading">
+            <div>
+              <h1 class="page-title" id="page-title" tabindex="-1">Para responsáveis</h1>
+              <p class="page-subtitle">Acompanhe as atividades neste navegador.</p>
+            </div>
+          </div>
+          <div class="report">
+            ${areas.map(area => `
+              <article class="report-card ${area.id}">
+                <header>${icon(area)}<h2>${area.title}</h2></header>
+                <ul>${area.activities.map(activity => {
+                  const record = progress.records[activity.id];
+                  const attempt = record?.attempt;
+                  const status = [];
+                  if (record?.completed) status.push('Concluída');
+                  if (attempt) {
+                    const total = questionSet(activity, attempt.theme).length;
+                    status.push(`${record.completed ? 'Nova tentativa' : 'Em andamento'} · Rodada ${attempt.round + 1} de ${total}`);
+                  }
+                  return `<li><strong>${activity.title}</strong><span>${status.join(' · ') || 'Ainda não iniciada'}</span></li>`;
+                }).join('')}</ul>
+              </article>`).join('')}
+          </div>
+        </section>`;
+    }
+
+    function questionVisual(visual, attempt) {
+      if (visual.groups) {
+        const items = themedCountingItems[attempt.theme] ?? countingItems;
+        const { label, symbol, figure } = items[attempt.round % items.length];
+        const item = `<span class="count-item"${figure ? ` data-figure="${figure}"` : ''}>${symbol ?? ''}</span>`;
+        const description = visual.groups
+          .map(count => Array(count).fill(label).join(', ')).join('. Mais ');
+        return `
+          <div class="visual" role="img" aria-label="${description}">
+            <div class="count-visual" aria-hidden="true">
+              ${visual.groups.map(count => `
+                <span class="count-group">
+                  ${item.repeat(count)}
+                </span>`).join('<span class="group-plus">+</span>')}
+            </div>
+          </div>`;
+      }
+      if (visual.word || visual.number) {
+        return `<div class="visual"><span class="glyph${visual.word ? ' letter-word' : ''}">${visual.word ?? visual.number}</span></div>`;
+      }
+      return `
+        <div class="visual" role="img" aria-label="${visual.description}">
+          ${visual.symbol
+            ? `<span class="glyph" aria-hidden="true">${visual.symbol}</span>`
+            : `<span class="figure ${visual.figure}" aria-hidden="true">${visual.figure === 'sign' ? '!' : ''}</span>`}
+        </div>`;
+    }
+
+    function playPage() {
+      const { activity, attempt, questions, item } = currentRound();
+      const roundLabel = `Rodada ${attempt.round + 1} de ${questions.length}`;
+      return `
+        <section class="narrow ${activity.area.id}" aria-labelledby="page-title">
+          ${back('area', 'Atividades', activity.area.id)}
+          <div class="game-heading">
+            <h1 class="page-title" id="page-title" tabindex="-1" aria-describedby="round-label">${activity.title}</h1>
+            <button type="button" class="button small" data-action="pause"><span aria-hidden="true">Ⅱ</span> Fazer pausa</button>
+          </div>
+          <div class="game">
+            <div class="round-progress">
+              <span id="round-label">${roundLabel}</span>
+              <progress value="${attempt.round + 1}" max="${questions.length}" aria-hidden="true"></progress>
+            </div>
+            <h2 class="prompt" id="prompt">${item.prompt}</h2>
+            ${questionVisual(item.visual, attempt)}
+            <div class="options" role="group" aria-labelledby="prompt">
+              ${attempt.order.map((choice, index) => `
+                <button type="button" class="answer" data-action="answer" data-choice="${index}"${activity.language ? ' lang="en"' : ''}>${choice}</button>`).join('')}
+            </div>
+            <p class="game-feedback" id="feedback" role="status" aria-live="polite" aria-atomic="true"></p>
+            <div class="game-footer" id="continue" hidden>
+              <button type="button" class="button primary" data-action="next">Continuar <span aria-hidden="true">→</span></button>
+            </div>
+          </div>
+        </section>`;
+    }
+
+    function updateFeedback(message, kind) {
+      const feedback = document.querySelector('#feedback');
+      feedback.dataset.kind = kind;
+      feedback.textContent = message;
+    }
+
+    function lockAnswers(attempt, item) {
+      document.querySelectorAll('.answer').forEach((button, index) => {
+        button.classList.toggle('correct', attempt.order[index] === item.answer);
+        button.setAttribute('aria-disabled', 'true');
+        button.tabIndex = -1;
+      });
+      document.querySelector('#continue').hidden = false;
+    }
+
+    function restPage(activity, paused) {
+      return `
+        <section class="narrow" aria-labelledby="page-title">
+          <div class="rest-card">
+            <span class="badge" aria-hidden="true">${paused ? 'Ⅱ' : '✓'}</span>
+            <h1 class="page-title" id="page-title" tabindex="-1">${paused ? 'Hora de uma pausa' : 'Muito bem!'}</h1>
+            <p class="page-subtitle">${paused ? 'Você pode voltar quando quiser.' : `Você concluiu a atividade “${activity.title}”.`}</p>
+            <div class="actions">
+              <button type="button" class="button primary" data-action="start" data-id="${activity.id}">${paused ? 'Retomar' : 'Repetir atividade'}</button>
+              <button type="button" class="button" data-action="area" data-id="${activity.area.id}">Ver atividades</button>
+            </div>
+          </div>
+        </section>`;
+    }
+
+    function render(moveFocus = true) {
+      switch (view.name) {
+        case 'home': screen.innerHTML = homePage(); break;
+        case 'area': screen.innerHTML = areaPage(areas.find(area => area.id === view.id)); break;
+        case 'report': screen.innerHTML = reportPage(); break;
+        case 'play': {
+          screen.innerHTML = playPage();
+          const { attempt, item } = currentRound();
+          if (attempt.answered) {
+            lockAnswers(attempt, item);
+            updateFeedback('Muito bem!', 'success');
+            document.querySelector('#page-title').setAttribute('aria-describedby', 'round-label feedback');
+          }
+          break;
+        }
+        case 'pause':
+        case 'done': screen.innerHTML = restPage(activities.get(view.id), view.name === 'pause'); break;
+      }
+      if (moveFocus) {
+        window.scrollTo(0, 0);
+        document.querySelector('#page-title').focus({ preventScroll: true });
+      }
+    }
+
+    document.addEventListener('click', event => {
+      const button = event.target.closest('button[data-action]');
+      if (!button) return;
+      const { action, id } = button.dataset;
+      if (action === 'sound') {
+        toggleSound();
+        return;
+      }
+      if (action !== 'answer') playSound('tap');
+      switch (action) {
+        case 'home':
+        case 'report': navigate({ name: action }); break;
+        case 'area': navigate({ name: 'area', id }); break;
+        case 'start': startActivity(id); break;
+        case 'pause': navigate({ name: 'pause', id: view.id }); break;
+        case 'answer': checkAnswer(button); break;
+        case 'next': advance(); break;
+      }
+    });
+
+    screen.addEventListener('change', event => {
+      if (event.target.id !== 'theme' || !validTheme(event.target.value)) return;
+      progress.theme = event.target.value;
+      saveProgress();
+    });
+
+    updateSoundButton();
+    render(false);
+  </script>
+</body>
+</html>
